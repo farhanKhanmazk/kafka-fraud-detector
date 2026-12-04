@@ -1,0 +1,58 @@
+# Maven
+target/
+*.jar
+*.war
+*.ear
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.classpath
+.project
+.settings/
+.c9/
+*.swp
+*.swo
+*~
+
+# Gradle (if used)
+.gradle/
+build/
+
+# OS
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+.directory
+
+# Java
+*.class
+*.ctxt
+
+# Logs
+*.log
+*.out
+
+# Environment
+.env
+.env.local
+
+# Docker/Kafka
+data/
+kafka-logs/
+
+# General
+.pytest_cache/
+.hypothesis/
