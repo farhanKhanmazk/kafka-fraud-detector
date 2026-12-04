@@ -119,6 +119,44 @@ class Frame:
         s, f = "farhankhan.tech", font(28)
         self.d.text((W - 50 - self.d.textlength(s, font=f), H - 66), s, font=f, fill=SKY + (255,))
 
+    def _shape(self, kind, xy, color, glow, **kw):
+        getattr(self.g, kind)(xy, fill=k(color, glow), **kw)
+        getattr(self.d, kind)(xy, fill=color + (255,), **kw)
+
+    def burj_khalifa(self, x, base, h, color, glow=0.6):
+        """Dubai landmark: stepped tapering tower with a long spire."""
+        tiers = [0.30, 0.24, 0.19, 0.145, 0.10, 0.065]  # widths as a fraction of h
+        th = h * 0.11
+        y = base
+        for i, w in enumerate(tiers):
+            off = (-1) ** i * h * 0.012  # asymmetric setbacks
+            self._shape("rectangle", (x - w * h / 2 + off, y - th, x + w * h / 2 + off, y), color, glow)
+            y -= th
+        self._shape("line", ((x, y), (x, base - h)), color, glow, width=max(2, int(h * 0.025)))
+
+    def statue_of_liberty(self, x, base, h, color, glow=0.6, torch=AMBER):
+        """New York landmark: pedestal, robed figure, crown and raised torch."""
+        # pedestal
+        self._shape("rectangle", (x - 0.20 * h, base - 0.10 * h, x + 0.20 * h, base), color, glow)
+        self._shape("polygon", [(x - 0.15 * h, base - 0.10 * h), (x + 0.15 * h, base - 0.10 * h),
+                                (x + 0.11 * h, base - 0.34 * h), (x - 0.11 * h, base - 0.34 * h)], color, glow)
+        # robe
+        self._shape("polygon", [(x - 0.09 * h, base - 0.34 * h), (x + 0.09 * h, base - 0.34 * h),
+                                (x + 0.055 * h, base - 0.66 * h), (x - 0.055 * h, base - 0.66 * h)], color, glow)
+        # head + crown spikes
+        hx, hy, r = x, base - 0.71 * h, 0.045 * h
+        self._shape("ellipse", (hx - r, hy - r, hx + r, hy + r), color, glow)
+        for a in (-60, -30, 0, 30, 60):
+            rad = math.radians(a - 90)
+            self._shape("line", ((hx + r * math.cos(rad), hy + r * math.sin(rad)),
+                                 (hx + 2.3 * r * math.cos(rad), hy + 2.3 * r * math.sin(rad))), color, glow, width=max(2, int(h * 0.018)))
+        # raised arm + torch
+        self._shape("line", ((x + 0.04 * h, base - 0.64 * h), (x + 0.11 * h, base - 0.90 * h)), color, glow, width=max(3, int(h * 0.04)))
+        fx, fy = x + 0.115 * h, base - 0.95 * h
+        self._shape("ellipse", (fx - 0.035 * h, fy - 0.055 * h, fx + 0.035 * h, fy + 0.02 * h), torch, 1.0)
+        # tablet
+        self._shape("rectangle", (x - 0.10 * h, base - 0.56 * h, x - 0.05 * h, base - 0.46 * h), color, glow)
+
     def render(self, flash=0.0, shake=(0, 0), blur=18):
         self.footer()
         out = ImageChops.add(BASE, self.glow.filter(ImageFilter.GaussianBlur(blur))).convert("RGBA")
@@ -141,12 +179,12 @@ def add(img, ms):
 
 
 # ================= 1. HOOK (frame 0 is the full hook = thumbnail) =================
-MUMBAI, LONDON = (300, 690), (790, 470)
+MUMBAI, LONDON = (790, 700), (300, 530)  # Dubai (east) -> New York (west)
 
 
 def hook(fr, alert=1.0, plane=1.0):
-    fr.text(540, 70, "₹2,40,000 in Mumbai.", 66, TEXT)
-    fr.text(540, 160, "Same card. London.", 66, TEXT)
+    fr.text(540, 70, "Swiped in Dubai.", 66, TEXT)
+    fr.text(540, 160, "Same card. New York.", 66, TEXT)
     fr.text(540, 260, "4 minutes later.", 88, RED, kind="black", glow=0.7 * alert)
     # flight arc
     pts = []
@@ -156,10 +194,12 @@ def hook(fr, alert=1.0, plane=1.0):
     fr.line(pts, GREY, width=3, dash=True)
     n = max(1, int(40 * plane))
     fr.line(pts[: n + 1], RED, width=4, glow=0.7)
+    fr.burj_khalifa(MUMBAI[0] + 95, MUMBAI[1] + 10, 150, AMBER)
+    fr.statue_of_liberty(LONDON[0] - 100, LONDON[1] + 10, 150, RED, glow=0.6 * alert)
     fr.dot(MUMBAI, 12, AMBER)
     fr.dot(LONDON, 12, RED, glow=alert)
-    fr.text(MUMBAI[0], MUMBAI[1] + 26, "Mumbai  10:02", 28, TEXT, kind="sans")
-    fr.text(LONDON[0], LONDON[1] + 26, "London  10:06", 28, RED)
+    fr.text(MUMBAI[0], MUMBAI[1] + 26, "Dubai  10:02", 28, TEXT, kind="sans")
+    fr.text(LONDON[0], LONDON[1] + 26, "New York  10:06", 28, RED)
     fr.text(540, 860, "Fraud or not?", 40, MUTED, kind="sans")
 
 
@@ -215,7 +255,7 @@ def along(path, u):
 
 # (start frame, fraud?, label)
 TXNS = [(0, False, "₹1,240"), (5, False, "₹860"), (10, True, "₹2,40,000"), (14, False, "₹3,100"),
-        (19, False, "₹499"), (23, True, "6 in 1m"), (28, False, "₹12,000"), (32, True, "London"),
+        (19, False, "₹499"), (23, True, "6 in 1m"), (28, False, "₹12,000"), (32, True, "New York"),
         (37, False, "₹2,150"), (41, False, "₹7,800")]
 SPEED = 1 / 16
 PROCESSED = math.dist(P, S) / sum(math.dist(a, b) for a, b in zip(ROUTE_A, ROUTE_A[1:]))
@@ -340,18 +380,20 @@ for i in range(20):
 for i in range(18):
     fr = Frame()
     rule_header(fr, i, "IMPOSSIBLE_TRAVEL", AMBER, "two cities within 10 minutes")
-    m, l = (260, 620), (820, 450)
+    m, l = (820, 620), (260, 450)
     pts = [(lerp(m[0], l[0], j / 40), lerp(m[1], l[1], j / 40) - 150 * math.sin(math.pi * j / 40)) for j in range(41)]
     n = int(40 * ease_out(min(1, i / 10)))
     fr.line(pts, GREY, width=3, dash=True)
     fr.line(pts[: n + 1], AMBER, width=4, glow=0.7)
+    fr.burj_khalifa(m[0] + 95, m[1] + 10, 150, EM)
+    fr.statue_of_liberty(l[0] - 100, l[1] + 10, 150, RED if n >= 40 else GREY, glow=0.6 if n >= 40 else 0.2)
     fr.dot(m, 13, EM)
     fr.dot(pts[n], 10, AMBER)
-    fr.text(m[0], m[1] + 28, "Mumbai 10:02", 28, TEXT, kind="sans")
+    fr.text(m[0], m[1] + 28, "Dubai 10:02", 28, TEXT, kind="sans")
     if n >= 40:
         fr.dot(l, 13, RED, glow=1.2)
         fr.ring(l, 24 + (i % 4) * 20, RED, 1 - (i % 4) / 4)
-        fr.text(l[0], l[1] + 28, "London 10:06", 28, RED)
+        fr.text(l[0], l[1] + 28, "New York 10:06", 28, RED)
         fr.chip((540, 800), "→ fraud-alerts", RED, size=26)
     add(fr.render(), 60 if i < 17 else 700)
 
