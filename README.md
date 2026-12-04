@@ -3,6 +3,10 @@
 A streaming system that scores card payments as they happen and flags suspicious ones
 within milliseconds, built with **Java 21**, **Apache Kafka 4** and **Kafka Streams**.
 
+![Animated overview: a card used in Mumbai and London 4 minutes apart is flagged, transactions flow through Kafka Streams to alerts or approved, and the three fraud rules are shown](assets/fraud-detector-showcase.gif)
+
+Built by [Farhan Khan](https://farhankhan.tech).
+
 ```
 ┌──────────────────────┐   transactions   ┌─────────────────────────┐   fraud-alerts    ┌────────────────────┐
 │ transaction-producer │ ───────────────► │ fraud-detection-streams │ ────────────────► │   alert-consumer   │
